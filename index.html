@@ -1,0 +1,1589 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noor — Islamic Hadith Library</title>
+  <meta name="description" content="A beautiful, distraction-free Islamic hadith library. Browse Bukhari, Muslim, and more with elegant Arabic typography." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ========================================================
+       CSS CUSTOM PROPERTIES — Theme System
+    ======================================================== */
+    :root {
+      --bg: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-sidebar: #F5F3EE;
+      --bg-hover: #EFEDE7;
+      --border: #E8E4DB;
+      --text-primary: #1A1814;
+      --text-secondary: #6B6558;
+      --text-muted: #A09890;
+      --accent: #2D6A4F;
+      --accent-light: #E8F4EE;
+      --accent-gold: #B8860B;
+      --accent-gold-light: #FDF8E8;
+      --arabic-color: #1A1814;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.10);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 280px;
+      --topbar-h: 64px;
+      --transition: 0.2s ease;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F0E0C;
+      --bg-card: #1A1916;
+      --bg-sidebar: #151412;
+      --bg-hover: #221F1B;
+      --border: #2A2720;
+      --text-primary: #F0EDE8;
+      --text-secondary: #9A9080;
+      --text-muted: #5A5248;
+      --accent: #52B788;
+      --accent-light: #132A1F;
+      --accent-gold: #D4A843;
+      --accent-gold-light: #1F1A0A;
+      --arabic-color: #F0EDE8;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+    }
+
+    /* ========================================================
+       RESET & BASE
+    ======================================================== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text-primary);
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ul { list-style: none; }
+    img { max-width: 100%; }
+
+    /* ========================================================
+       LAYOUT
+    ======================================================== */
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      overflow-y: auto;
+      z-index: 200;
+      transition: transform var(--transition), background var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar::-webkit-scrollbar { width: 4px; }
+    .sidebar::-webkit-scrollbar-track { background: transparent; }
+    .sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .sidebar-logo {
+      padding: 24px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-mark {
+      width: 36px; height: 36px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Amiri', serif;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .logo-text { font-family: 'Lora', serif; font-size: 20px; font-weight: 600; color: var(--text-primary); }
+    .logo-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; }
+
+    .sidebar-search {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-box {
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 36px 9px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      font-family: inherit;
+    }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .search-box svg {
+      position: absolute; right: 10px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .sidebar-section { padding: 12px 16px 4px; }
+    .sidebar-section-label {
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .sidebar-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+      margin-bottom: 1px;
+    }
+    .sidebar-nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .sidebar-nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+    .sidebar-nav-item svg { flex-shrink: 0; opacity: 0.7; }
+    .sidebar-nav-item.active svg { opacity: 1; }
+
+    .collection-list { padding: 4px 8px 16px; }
+    .collection-item {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition);
+      margin-bottom: 2px;
+    }
+    .collection-item:hover { background: var(--bg-hover); }
+    .collection-item.active { background: var(--accent-light); }
+    .collection-name {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .collection-item.active .collection-name { color: var(--accent); }
+    .collection-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .collection-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--border);
+      color: var(--text-muted);
+      font-size: 10px;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: 1px 7px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    /* Main content area */
+    .main {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top navigation bar */
+    .topbar {
+      position: sticky; top: 0;
+      height: var(--topbar-h);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      gap: 16px;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background var(--transition);
+    }
+
+    .topbar-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      flex: 1;
+    }
+    .topbar-breadcrumb span { color: var(--text-muted); }
+    .topbar-breadcrumb .crumb {
+      cursor: pointer;
+      transition: color var(--transition);
+    }
+    .topbar-breadcrumb .crumb:hover { color: var(--accent); }
+    .topbar-breadcrumb .current { color: var(--text-primary); font-weight: 500; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+
+    .btn-icon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: background var(--transition), color var(--transition);
+      position: relative;
+    }
+    .btn-icon:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .btn-icon.active { color: var(--accent); background: var(--accent-light); }
+
+    /* Hamburger menu (mobile) */
+    .hamburger { display: none; }
+
+    /* Search overlay */
+    .search-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 80px;
+      animation: fadeIn 0.15s ease;
+    }
+    .search-overlay.open { display: flex; }
+    .search-panel {
+      width: 100%;
+      max-width: 640px;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      animation: slideDown 0.2s ease;
+    }
+    .search-panel-input {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-panel-input svg { color: var(--text-muted); flex-shrink: 0; }
+    .search-panel-input input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 16px;
+      color: var(--text-primary);
+      background: transparent;
+      font-family: 'Lora', serif;
+    }
+    .search-panel-input input::placeholder { color: var(--text-muted); }
+    .search-results { max-height: 400px; overflow-y: auto; }
+    .search-result-item {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: var(--bg-hover); }
+    .search-result-ref {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .search-result-text {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .search-result-text mark {
+      background: var(--accent-gold-light);
+      color: var(--accent-gold);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+    .search-empty {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Content area */
+    .content {
+      flex: 1;
+      padding: 40px 48px;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* ========================================================
+       VIEWS (pages within the SPA)
+    ======================================================== */
+
+    /* Home view */
+    .home-hero {
+      padding: 60px 0 48px;
+    }
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 36px;
+      color: var(--accent);
+      text-align: center;
+      margin-bottom: 12px;
+      line-height: 1.4;
+      direction: rtl;
+    }
+    .home-title {
+      font-family: 'Lora', serif;
+      font-size: 42px;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-primary);
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .home-subtitle {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 17px;
+      max-width: 520px;
+      margin: 0 auto 48px;
+      line-height: 1.6;
+    }
+
+    .daily-hadith-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 48px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .daily-hadith-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-gold));
+    }
+    .daily-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      border-radius: 20px;
+      padding: 4px 12px;
+      margin-bottom: 20px;
+    }
+    .daily-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 26px;
+      color: var(--arabic-color);
+      direction: rtl;
+      text-align: right;
+      line-height: 2;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+    .daily-english {
+      font-family: 'Lora', serif;
+      font-size: 16px;
+      color: var(--text-primary);
+      line-height: 1.8;
+      margin-bottom: 20px;
+      font-style: italic;
+    }
+    .daily-ref {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hadith-ref-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .hadith-ref-text strong { color: var(--text-secondary); }
+    .hadith-grade {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 500;
+      border-radius: 20px;
+      padding: 3px 10px;
+    }
+    .grade-sahih { background: var(--accent-light); color: var(--accent); }
+    .grade-hasan { background: var(--accent-gold-light); color: var(--accent-gold); }
+    .grade-weak { background: #FEE2E2; color: #DC2626; }
+    [data-theme="dark"] .grade-weak { background: #2A0D0D; color: #F87171; }
+
+    .collections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .collection-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 20px;
+      cursor: pointer;
+      transition: box-shadow var(--transition), transform var(--transition), border-color var(--transition);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .collection-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .collection-card-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      color: var(--accent);
+      direction: rtl;
+      margin-bottom: 4px;
+    }
+    .collection-card-name {
+      font-family: 'Lora', serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .collection-card-count {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* ========================================================
+       HADITH VIEW
+    ======================================================== */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .collection-header {
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .collection-header-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      color: var(--accent);
+      direction: rtl;
+      margin-bottom: 6px;
+    }
+    .collection-header-name {
+      font-family: 'Lora', serif;
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .collection-header-meta {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .chapter-list { margin-bottom: 32px; }
+    .chapter-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition);
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+    .chapter-item:hover { background: var(--bg-hover); }
+    .chapter-item.active { background: var(--accent-light); border-color: var(--accent); }
+    .chapter-num { font-size: 12px; color: var(--text-muted); width: 32px; }
+    .chapter-name { font-size: 14px; color: var(--text-primary); flex: 1; font-weight: 500; }
+    .chapter-item.active .chapter-name { color: var(--accent); }
+    .chapter-count { font-size: 12px; color: var(--text-muted); }
+    .chapter-arrow { color: var(--text-muted); }
+
+    /* Individual hadith card */
+    .hadith-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 20px;
+      transition: box-shadow var(--transition);
+      position: relative;
+      animation: fadeInUp 0.3s ease both;
+    }
+    .hadith-card:hover { box-shadow: var(--shadow-md); }
+
+    .hadith-number {
+      position: absolute;
+      top: 24px; left: 24px;
+      width: 32px; height: 32px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .hadith-arabic {
+      font-family: 'Amiri', serif;
+      font-size: 24px;
+      color: var(--arabic-color);
+      direction: rtl;
+      text-align: right;
+      line-height: 2.0;
+      margin-bottom: 24px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hadith-english {
+      font-family: 'Lora', serif;
+      font-size: 15.5px;
+      color: var(--text-primary);
+      line-height: 1.85;
+      margin-bottom: 20px;
+    }
+
+    .hadith-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .hadith-meta { display: flex; flex-direction: column; gap: 4px; }
+    .hadith-ref-label { font-size: 12px; color: var(--text-muted); }
+    .hadith-ref-value { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+
+    .hadith-actions { display: flex; align-items: center; gap: 6px; }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      transition: all var(--transition);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .action-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .action-btn.bookmarked { color: var(--accent-gold); background: var(--accent-gold-light); border-color: var(--accent-gold); }
+    .action-btn.copied { color: var(--accent); background: var(--accent-light); border-color: var(--accent); }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 32px; right: 32px;
+      background: var(--text-primary);
+      color: var(--bg);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Bookmarks view */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .empty-icon {
+      width: 64px; height: 64px;
+      background: var(--bg-hover);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      color: var(--text-muted);
+    }
+    .empty-title {
+      font-family: 'Lora', serif;
+      font-size: 20px;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .empty-desc { font-size: 14px; color: var(--text-muted); }
+
+    /* Section title */
+    .section-title {
+      font-family: 'Lora', serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ========================================================
+       ANIMATIONS
+    ======================================================== */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hadith-card:nth-child(1) { animation-delay: 0.05s; }
+    .hadith-card:nth-child(2) { animation-delay: 0.10s; }
+    .hadith-card:nth-child(3) { animation-delay: 0.15s; }
+    .hadith-card:nth-child(4) { animation-delay: 0.20s; }
+    .hadith-card:nth-child(5) { animation-delay: 0.25s; }
+
+    /* ========================================================
+       SIDEBAR OVERLAY (mobile)
+    ======================================================== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 150;
+    }
+
+    /* ========================================================
+       RESPONSIVE
+    ======================================================== */
+    @media (max-width: 900px) {
+      .content { padding: 24px 24px; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: var(--shadow-lg);
+      }
+      .sidebar-overlay.open { display: block; }
+      .main { margin-left: 0; }
+      .topbar { padding: 0 16px; }
+      .hamburger { display: flex; }
+      .content { padding: 20px 16px; }
+      .home-title { font-size: 28px; }
+      .collections-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+      .hadith-card { padding: 20px 16px; }
+      .hadith-arabic { font-size: 20px; }
+      .hadith-number { top: 14px; left: 14px; }
+      .daily-hadith-card { padding: 20px; }
+      .daily-arabic { font-size: 20px; }
+    }
+
+    @media (max-width: 480px) {
+      .hadith-footer { flex-direction: column; align-items: flex-start; }
+      .home-hero { padding: 32px 0 32px; }
+    }
+
+    /* ========================================================
+       SCROLLBAR
+    ======================================================== */
+    .main::-webkit-scrollbar { width: 6px; }
+    .main::-webkit-scrollbar-track { background: transparent; }
+    .main::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* Loading spinner */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      margin: 40px auto;
+    }
+
+    /* Decorative quote mark */
+    .hadith-card .quote-mark {
+      position: absolute;
+      top: 20px; right: 24px;
+      font-family: 'Amiri', serif;
+      font-size: 64px;
+      color: var(--border);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ====================================================
+     SIDEBAR
+==================================================== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">ن</div>
+    <div>
+      <div class="logo-text">Noor</div>
+      <div class="logo-sub">Hadith Library</div>
+    </div>
+  </div>
+
+  <div class="sidebar-search">
+    <div class="search-box">
+      <input type="text" placeholder="Quick search…" onclick="openSearch()" readonly />
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Navigate</div>
+    <div class="sidebar-nav-item active" onclick="showView('home')" id="nav-home">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Home
+    </div>
+    <div class="sidebar-nav-item" onclick="showView('bookmarks')" id="nav-bookmarks">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+      Bookmarks
+      <span class="collection-badge" id="bookmark-count">0</span>
+    </div>
+    <div class="sidebar-nav-item" onclick="openSearch()" id="nav-search">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Search
+    </div>
+  </div>
+
+  <div class="sidebar-section" style="margin-top:8px;">
+    <div class="sidebar-section-label">Collections</div>
+  </div>
+  <div class="collection-list" id="collectionList"></div>
+</aside>
+
+<!-- ====================================================
+     MAIN
+==================================================== -->
+<div class="main">
+  <!-- Top bar -->
+  <header class="topbar">
+    <button class="btn-icon hamburger" onclick="toggleSidebar()" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div class="topbar-breadcrumb" id="breadcrumb">
+      <span class="crumb" onclick="showView('home')">Home</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="openSearch()" title="Search (⌘K)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+      <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="Toggle dark mode">
+        <svg id="sunIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        <svg id="moonIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- HOME VIEW -->
+    <div class="view active" id="view-home">
+      <div class="home-hero">
+        <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+        <h1 class="home-title">Islamic Hadith Library</h1>
+        <p class="home-subtitle">Explore the sayings of the Prophet ﷺ with beautiful typography, powerful search, and a distraction-free reading experience.</p>
+      </div>
+
+      <!-- Daily Hadith -->
+      <div class="daily-hadith-card" id="dailyHadithCard">
+        <div class="daily-badge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Hadith of the Day
+        </div>
+        <div class="daily-arabic" id="dailyArabic"></div>
+        <div class="daily-english" id="dailyEnglish"></div>
+        <div class="daily-ref">
+          <div class="hadith-ref-text" id="dailyRef"></div>
+          <span class="hadith-grade grade-sahih" id="dailyGrade">Sahih</span>
+        </div>
+      </div>
+
+      <div class="section-title">Browse Collections</div>
+      <div class="collections-grid" id="collectionsGrid"></div>
+    </div>
+
+    <!-- COLLECTION VIEW -->
+    <div class="view" id="view-collection">
+      <div class="collection-header">
+        <div class="collection-header-arabic" id="col-arabic"></div>
+        <h2 class="collection-header-name" id="col-name"></h2>
+        <p class="collection-header-meta" id="col-meta"></p>
+      </div>
+
+      <div class="section-title" id="col-chapters-title">Chapters</div>
+      <div class="chapter-list" id="chapterList"></div>
+    </div>
+
+    <!-- HADITH LIST VIEW -->
+    <div class="view" id="view-hadiths">
+      <div class="section-title" id="hadith-chapter-title">Hadiths</div>
+      <div id="hadithList"></div>
+    </div>
+
+    <!-- BOOKMARKS VIEW -->
+    <div class="view" id="view-bookmarks">
+      <div class="section-title">Saved Hadiths</div>
+      <div id="bookmarksList"></div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Search Overlay -->
+<div class="search-overlay" id="searchOverlay" onclick="handleSearchOverlayClick(event)">
+  <div class="search-panel">
+    <div class="search-panel-input">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search hadiths, narrators…" autocomplete="off" />
+      <kbd style="font-size:11px;color:var(--text-muted);background:var(--bg-hover);border:1px solid var(--border);border-radius:4px;padding:2px 6px;">ESC</kbd>
+    </div>
+    <div class="search-results" id="searchResults">
+      <div class="search-empty">Type to search across all collections…</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ====================================================
+     JAVASCRIPT
+==================================================== -->
+<script>
+/* ====================================================
+   DATA — Hadith Dataset
+==================================================== */
+const COLLECTIONS = [
+  {
+    id: 'bukhari',
+    name: "Sahih al-Bukhari",
+    arabic: "صحيح البخاري",
+    author: "Imam Muhammad ibn Ismail al-Bukhari",
+    count: 7563,
+    meta: "Compiled by Imam Bukhari (d. 256 AH / 870 CE). Widely regarded as the most authentic hadith collection after the Quran.",
+    chapters: [
+      { id: 1, name: "Revelation", count: 7 },
+      { id: 2, name: "Belief (Iman)", count: 51 },
+      { id: 3, name: "Knowledge", count: 76 },
+      { id: 4, name: "Ablutions (Wudu')", count: 113 },
+      { id: 5, name: "Bathing (Ghusl)", count: 47 },
+    ]
+  },
+  {
+    id: 'muslim',
+    name: "Sahih Muslim",
+    arabic: "صحيح مسلم",
+    author: "Imam Muslim ibn al-Hajjaj",
+    count: 7500,
+    meta: "Compiled by Imam Muslim (d. 261 AH / 875 CE). One of the six major hadith collections with the highest authenticity.",
+    chapters: [
+      { id: 1, name: "Faith", count: 89 },
+      { id: 2, name: "Purification", count: 117 },
+      { id: 3, name: "Menstruation", count: 44 },
+      { id: 4, name: "Prayer", count: 304 },
+    ]
+  },
+  {
+    id: 'abudawud',
+    name: "Sunan Abu Dawud",
+    arabic: "سنن أبي داود",
+    author: "Imam Abu Dawud al-Sijistani",
+    count: 5274,
+    meta: "Compiled by Imam Abu Dawud (d. 275 AH / 889 CE). Contains 5,274 hadiths selected from 500,000.",
+    chapters: [
+      { id: 1, name: "Purification (Taharah)", count: 145 },
+      { id: 2, name: "Prayer (Salat)", count: 341 },
+      { id: 3, name: "Zakat", count: 47 },
+    ]
+  },
+  {
+    id: 'tirmidhi',
+    name: "Jami' at-Tirmidhi",
+    arabic: "جامع الترمذي",
+    author: "Imam Muhammad ibn Isa at-Tirmidhi",
+    count: 3956,
+    meta: "Compiled by Imam at-Tirmidhi (d. 279 AH / 892 CE). Notable for including the grade of each hadith.",
+    chapters: [
+      { id: 1, name: "Purification", count: 148 },
+      { id: 2, name: "Prayer", count: 449 },
+    ]
+  },
+  {
+    id: 'nasai',
+    name: "Sunan an-Nasa'i",
+    arabic: "سنن النسائي",
+    author: "Imam Ahmad ibn Shu'ayb an-Nasa'i",
+    count: 5758,
+    meta: "Compiled by Imam an-Nasa'i (d. 303 AH / 915 CE). Known for the strictness of its conditions.",
+    chapters: [
+      { id: 1, name: "Purification", count: 214 },
+      { id: 2, name: "Water", count: 57 },
+    ]
+  },
+  {
+    id: 'ibnmajah',
+    name: "Sunan Ibn Majah",
+    arabic: "سنن ابن ماجه",
+    author: "Imam Muhammad ibn Yazid Ibn Majah",
+    count: 4341,
+    meta: "Compiled by Imam Ibn Majah (d. 273 AH / 887 CE). The sixth of the six canonical hadith collections.",
+    chapters: [
+      { id: 1, name: "The Sunnah", count: 267 },
+      { id: 2, name: "Purification", count: 183 },
+    ]
+  },
+  {
+    id: 'nawawi',
+    name: "40 Hadith Nawawi",
+    arabic: "الأربعون النووية",
+    author: "Imam Yahya ibn Sharaf an-Nawawi",
+    count: 42,
+    meta: "A selection of 42 foundational hadiths compiled by Imam an-Nawawi (d. 676 AH). Essential Islamic knowledge.",
+    chapters: [
+      { id: 1, name: "Core Principles", count: 42 },
+    ]
+  },
+  {
+    id: 'riyadh',
+    name: "Riyad as-Salihin",
+    arabic: "رياض الصالحين",
+    author: "Imam Yahya ibn Sharaf an-Nawawi",
+    count: 1896,
+    meta: "Gardens of the Righteous — a collection compiled by Imam an-Nawawi focusing on everyday spiritual guidance.",
+    chapters: [
+      { id: 1, name: "Sincerity", count: 18 },
+      { id: 2, name: "Repentance", count: 13 },
+      { id: 3, name: "Patience", count: 49 },
+    ]
+  }
+];
+
+/* Hadith data by collection+chapter */
+const HADITHS = {
+  'bukhari-1': [
+    {
+      id: 'b1-1', num: 1,
+      arabic: 'حَدَّثَنَا الْحُمَيْدِيُّ عَبْدُ اللَّهِ بْنُ الزُّبَيْرِ، قَالَ حَدَّثَنَا سُفْيَانُ، قَالَ حَدَّثَنَا يَحْيَى بْنُ سَعِيدٍ الأَنْصَارِيُّ، قَالَ أَخْبَرَنِي مُحَمَّدُ بْنُ إِبْرَاهِيمَ التَّيْمِيُّ، أَنَّهُ سَمِعَ عَلْقَمَةَ بْنَ وَقَّاصٍ اللَّيْثِيَّ، يَقُولُ سَمِعْتُ عُمَرَ بْنَ الْخَطَّابِ رضى الله عنه عَلَى الْمِنْبَرِ قَالَ سَمِعْتُ رَسُولَ اللَّهِ صلى الله عليه وسلم يَقُولُ ‏"‏ إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
+      english: "Narrated 'Umar bin Al-Khattab: I heard Allah's Messenger (ﷺ) saying, \"The reward of deeds depends upon the intention and every person will get the reward according to what he has intended. So whoever emigrated for Allah and His Messenger, then his emigration was for Allah and His Messenger. And whoever emigrated for worldly benefits or for a woman to marry, his emigration was for what he emigrated for.\"",
+      ref: 'Sahih al-Bukhari 1', narrator: 'Umar ibn al-Khattab', grade: 'Sahih',
+      collection: 'bukhari', chapter: 1
+    },
+    {
+      id: 'b1-2', num: 2,
+      arabic: 'عَنْ عَائِشَةَ أُمِّ الْمُؤْمِنِينَ رَضِيَ اللَّهُ عَنْهَا، أَنَّ الْحَارِثَ بْنَ هِشَامٍ رَضِيَ اللَّهُ عَنْهُ سَأَلَ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ فَقَالَ: يَا رَسُولَ اللَّهِ، كَيْفَ يَأْتِيكَ الْوَحْيُ؟',
+      english: "Narrated 'Aisha, the mother of the believers: Al-Harith bin Hisham asked Allah's Messenger (ﷺ): 'O Allah's Messenger! How is the divine revelation revealed to you?' Allah's Messenger (ﷺ) replied, 'Sometimes it is (revealed) like the ringing of a bell, this form of Inspiration is the hardest of all and then this state passes off after I have grasped what is inspired.'",
+      ref: 'Sahih al-Bukhari 2', narrator: 'Aisha (RA)', grade: 'Sahih',
+      collection: 'bukhari', chapter: 1
+    },
+    {
+      id: 'b1-3', num: 3,
+      arabic: 'قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: أَوَّلُ مَا بُدِئَ بِهِ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ مِنَ الْوَحْيِ الرُّؤْيَا الصَّالِحَةُ فِي النَّوْمِ',
+      english: "Narrated 'Aisha: The commencement of the Divine Inspiration to Allah's Messenger (ﷺ) was in the form of good dreams which came true like bright daylight, and then the love of seclusion was bestowed upon him. He used to go in seclusion in the cave of Hira where he used to worship continuously for many days before his desire to see his family.",
+      ref: 'Sahih al-Bukhari 3', narrator: 'Aisha (RA)', grade: 'Sahih',
+      collection: 'bukhari', chapter: 1
+    }
+  ],
+  'bukhari-2': [
+    {
+      id: 'b2-1', num: 8,
+      arabic: 'عَنِ ابْنِ عُمَرَ رَضِيَ اللَّهُ عَنْهُمَا أَنَّ رَسُولَ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ قَالَ: بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَالْحَجِّ، وَصَوْمِ رَمَضَانَ',
+      english: "Narrated Ibn 'Umar: Allah's Messenger (ﷺ) said: Islam is based on the following five (principles): 1. To testify that none has the right to be worshipped but Allah and Muhammad is Allah's Messenger. 2. Iqamat-as-Salat (the offering of prayers). 3. The payment of Zakat. 4. The performance of Hajj. 5. Observing fast during Ramadan.",
+      ref: 'Sahih al-Bukhari 8', narrator: 'Ibn Umar (RA)', grade: 'Sahih',
+      collection: 'bukhari', chapter: 2
+    }
+  ],
+  'nawawi-1': [
+    {
+      id: 'n1-1', num: 1,
+      arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+      english: "Actions are judged by intentions, so each man will have what he intended. Thus, he whose migration was to Allah and His Messenger, his migration is to Allah and His Messenger; but he whose migration was for some worldly thing he might gain, or for a wife he might marry, his migration is to that for which he migrated.",
+      ref: 'Nawawi 1 — Bukhari & Muslim', narrator: 'Umar ibn al-Khattab (RA)', grade: 'Sahih',
+      collection: 'nawawi', chapter: 1
+    },
+    {
+      id: 'n1-2', num: 2,
+      arabic: 'بَيْنَمَا نَحْنُ عِنْدَ رَسُولِ اللَّهِ صلى الله عليه وسلم ذَاتَ يَوْمٍ إِذْ طَلَعَ عَلَيْنَا رَجُلٌ شَدِيدُ بَيَاضِ الثِّيَابِ شَدِيدُ سَوَادِ الشَّعَرِ',
+      english: "On the authority of 'Umar, who said: One day while we were sitting with the Messenger of Allah (ﷺ) there appeared before us a man whose clothes were exceedingly white and whose hair was exceedingly black; no signs of journeying were to be seen on him… He said: 'O Muhammad, tell me about Islam.' The Messenger of Allah (ﷺ) said: 'Islam is to testify that there is no god but Allah and Muhammad is the Messenger of Allah, to perform the prayers, to pay the zakat, to fast in Ramadan, and to make the pilgrimage to the House if you are able to do so.' He said: 'You have spoken rightly.'",
+      ref: 'Nawawi 2 — Muslim', narrator: 'Umar ibn al-Khattab (RA)', grade: 'Sahih',
+      collection: 'nawawi', chapter: 1
+    },
+    {
+      id: 'n1-3', num: 3,
+      arabic: 'بُنِيَ الْإِسْلَامُ عَلَى خَمْسٍ: شَهَادَةِ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَنَّ مُحَمَّدًا رَسُولُ اللَّهِ، وَإِقَامِ الصَّلَاةِ، وَإِيتَاءِ الزَّكَاةِ، وَحَجِّ الْبَيْتِ، وَصَوْمِ رَمَضَانَ',
+      english: "On the authority of Ibn 'Umar, from the Prophet (ﷺ), who said: Islam has been built on five [pillars]: testifying that there is no god but Allah and that Muhammad is the Messenger of Allah, performing the prayers, paying the zakat, making the pilgrimage to the House, and fasting in Ramadan.",
+      ref: 'Nawawi 3 — Bukhari & Muslim', narrator: 'Ibn Umar (RA)', grade: 'Sahih',
+      collection: 'nawawi', chapter: 1
+    },
+    {
+      id: 'n1-4', num: 29,
+      arabic: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
+      english: "On the authority of Anas bin Malik, the servant of the Messenger of Allah (ﷺ): The Prophet (ﷺ) said, 'None of you truly believes until he loves for his brother what he loves for himself.'",
+      ref: 'Nawawi 13 — Bukhari & Muslim', narrator: 'Anas ibn Malik (RA)', grade: 'Sahih',
+      collection: 'nawawi', chapter: 1
+    },
+    {
+      id: 'n1-5', num: 35,
+      arabic: 'مَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الْآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',
+      english: "On the authority of Abu Hurairah (may Allah be pleased with him), the Messenger of Allah (ﷺ) said: 'Whosoever believes in Allah and the Last Day, let him speak good or keep silent. Whosoever believes in Allah and the Last Day, let him be kind to his neighbour. Whosoever believes in Allah and the Last Day, let him be generous to his guest.'",
+      ref: 'Nawawi 15 — Bukhari & Muslim', narrator: 'Abu Hurairah (RA)', grade: 'Sahih',
+      collection: 'nawawi', chapter: 1
+    },
+  ],
+  'riyadh-1': [
+    {
+      id: 'r1-1', num: 1,
+      arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى',
+      english: "The Messenger of Allah (ﷺ) said: 'Actions are judged by intentions and every person will get what he intended. So whoever emigrated for the sake of Allah and His Messenger, then his emigration was for Allah and His Messenger. And whoever emigrated to get worldly benefit or to marry a woman, then his emigration was for what he emigrated for.'",
+      ref: 'Riyad as-Salihin 1', narrator: 'Umar ibn al-Khattab (RA)', grade: 'Sahih',
+      collection: 'riyadh', chapter: 1
+    },
+    {
+      id: 'r1-2', num: 2,
+      arabic: 'إِنَّ اللَّهَ لَا يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ',
+      english: "The Messenger of Allah (ﷺ) said: 'Allah does not look at your forms and your wealth, but He looks at your hearts and your deeds.'",
+      ref: 'Riyad as-Salihin 6', narrator: 'Abu Hurairah (RA)', grade: 'Sahih',
+      collection: 'riyadh', chapter: 1
+    }
+  ]
+};
+
+// Daily hadith pool
+const DAILY_HADITHS = [
+  {
+    arabic: 'طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ',
+    english: 'The Messenger of Allah (ﷺ) said: "Seeking knowledge is an obligation upon every Muslim."',
+    ref: 'Sunan Ibn Majah 224',
+    grade: 'Hasan'
+  },
+  {
+    arabic: 'الْمُسْلِمُ مَنْ سَلِمَ الْمُسْلِمُونَ مِنْ لِسَانِهِ وَيَدِهِ',
+    english: 'The Prophet (ﷺ) said: "A Muslim is one from whose tongue and hand other Muslims are safe."',
+    ref: 'Sahih al-Bukhari 10',
+    grade: 'Sahih'
+  },
+  {
+    arabic: 'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',
+    english: 'The Prophet (ﷺ) said: "The best among you are those who learn the Quran and teach it."',
+    ref: 'Sahih al-Bukhari 5027',
+    grade: 'Sahih'
+  },
+  {
+    arabic: 'لَا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لِأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ',
+    english: 'The Prophet (ﷺ) said: "None of you truly believes until he loves for his brother what he loves for himself."',
+    ref: 'Sahih al-Bukhari 13',
+    grade: 'Sahih'
+  },
+  {
+    arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
+    english: 'The Prophet (ﷺ) said: "Actions are judged by intentions, and every person will have what they intended."',
+    ref: 'Sahih al-Bukhari 1',
+    grade: 'Sahih'
+  }
+];
+
+/* ====================================================
+   STATE
+==================================================== */
+let state = {
+  view: 'home',
+  collection: null,
+  chapter: null,
+  bookmarks: JSON.parse(localStorage.getItem('noor_bookmarks') || '[]'),
+  theme: localStorage.getItem('noor_theme') || 'light'
+};
+
+/* ====================================================
+   INIT
+==================================================== */
+function init() {
+  // Apply saved theme
+  document.documentElement.setAttribute('data-theme', state.theme);
+  updateThemeIcon();
+
+  // Render collections sidebar
+  renderSidebarCollections();
+
+  // Render home grids
+  renderHomeCollections();
+
+  // Pick daily hadith (based on day of year for consistency)
+  const dayOfYear = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 86400000);
+  const daily = DAILY_HADITHS[dayOfYear % DAILY_HADITHS.length];
+  document.getElementById('dailyArabic').textContent = daily.arabic;
+  document.getElementById('dailyEnglish').textContent = daily.english;
+  document.getElementById('dailyRef').innerHTML = `<strong>${daily.ref}</strong>`;
+  const gradeEl = document.getElementById('dailyGrade');
+  gradeEl.textContent = daily.grade;
+  gradeEl.className = `hadith-grade grade-${daily.grade.toLowerCase()}`;
+
+  updateBookmarkCount();
+
+  // Search shortcut
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); openSearch(); }
+    if (e.key === 'Escape') { closeSearch(); closeSidebar(); }
+  });
+
+  document.getElementById('searchInput').addEventListener('input', handleSearch);
+}
+
+/* ====================================================
+   SIDEBAR
+==================================================== */
+function renderSidebarCollections() {
+  const list = document.getElementById('collectionList');
+  list.innerHTML = COLLECTIONS.map(c => `
+    <div class="collection-item" id="sidebar-col-${c.id}" onclick="showCollection('${c.id}')">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div class="collection-name">${c.name}</div>
+        <span class="collection-badge">${c.count.toLocaleString()}</span>
+      </div>
+      <div class="collection-meta">${c.author}</div>
+    </div>
+  `).join('');
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+
+/* ====================================================
+   NAVIGATION / VIEWS
+==================================================== */
+function showView(viewName) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + viewName).classList.add('active');
+  state.view = viewName;
+
+  // Update sidebar nav active state
+  document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + viewName);
+  if (navEl) navEl.classList.add('active');
+
+  // Update breadcrumb
+  setBreadcrumb([{ label: 'Home', action: () => showView('home') }]);
+
+  if (viewName === 'bookmarks') renderBookmarks();
+  if (viewName === 'home') {
+    // clear collection highlights
+    document.querySelectorAll('.collection-item').forEach(el => el.classList.remove('active'));
+  }
+
+  closeSidebar();
+}
+
+function setBreadcrumb(items) {
+  const bc = document.getElementById('breadcrumb');
+  bc.innerHTML = items.map((item, i) => {
+    const isLast = i === items.length - 1;
+    if (isLast) return `<span class="current">${item.label}</span>`;
+    return `<span class="crumb" onclick="(${item.action.toString()})()">${item.label}</span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>`;
+  }).join('');
+}
+
+/* ====================================================
+   COLLECTIONS
+==================================================== */
+function renderHomeCollections() {
+  const grid = document.getElementById('collectionsGrid');
+  grid.innerHTML = COLLECTIONS.map(c => `
+    <div class="collection-card" onclick="showCollection('${c.id}')">
+      <div class="collection-card-arabic">${c.arabic}</div>
+      <div class="collection-card-name">${c.name}</div>
+      <div class="collection-card-count">${c.count.toLocaleString()} hadiths</div>
+    </div>
+  `).join('');
+}
+
+function showCollection(colId) {
+  const col = COLLECTIONS.find(c => c.id === colId);
+  if (!col) return;
+  state.collection = col;
+  state.chapter = null;
+
+  document.getElementById('col-arabic').textContent = col.arabic;
+  document.getElementById('col-name').textContent = col.name;
+  document.getElementById('col-meta').textContent = col.meta;
+  document.getElementById('col-chapters-title').textContent = `Chapters (${col.chapters.length})`;
+
+  renderChapterList(col);
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-collection').classList.add('active');
+
+  // Sidebar
+  document.querySelectorAll('.collection-item').forEach(el => el.classList.remove('active'));
+  const sidebarItem = document.getElementById('sidebar-col-' + colId);
+  if (sidebarItem) sidebarItem.classList.add('active');
+  document.querySelectorAll('.sidebar-nav-item').forEach(el => el.classList.remove('active'));
+
+  setBreadcrumb([
+    { label: 'Home', action: () => showView('home') },
+    { label: col.name }
+  ]);
+
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderChapterList(col) {
+  const list = document.getElementById('chapterList');
+  list.innerHTML = col.chapters.map(ch => `
+    <div class="chapter-item" onclick="showChapter('${col.id}', ${ch.id})">
+      <span class="chapter-num">${ch.id}</span>
+      <span class="chapter-name">${ch.name}</span>
+      <span class="chapter-count">${ch.count} hadiths</span>
+      <svg class="chapter-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+    </div>
+  `).join('');
+}
+
+/* ====================================================
+   HADITHS
+==================================================== */
+function showChapter(colId, chapterId) {
+  const col = COLLECTIONS.find(c => c.id === colId);
+  const ch = col.chapters.find(c => c.id === chapterId);
+  state.chapter = ch;
+
+  const key = `${colId}-${chapterId}`;
+  const hadiths = HADITHS[key] || generatePlaceholderHadiths(col, ch);
+
+  document.getElementById('hadith-chapter-title').textContent = `${ch.name} — ${col.name}`;
+  document.getElementById('hadithList').innerHTML = hadiths.map(h => renderHadithCard(h)).join('');
+
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-hadiths').classList.add('active');
+
+  setBreadcrumb([
+    { label: 'Home', action: () => showView('home') },
+    { label: col.name, action: () => showCollection(colId) },
+    { label: ch.name }
+  ]);
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function generatePlaceholderHadiths(col, ch) {
+  return Array.from({ length: 3 }, (_, i) => ({
+    id: `${col.id}-${ch.id}-${i+1}`,
+    num: i + 1,
+    arabic: 'قَالَ رَسُولُ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ: اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا وَخَالِقِ النَّاسَ بِخُلُقٍ حَسَنٍ',
+    english: `The Messenger of Allah (ﷺ) said: "Fear Allah wherever you are, follow a bad deed with a good deed and it will wipe it out, and treat people with good character." — This is a sample hadith from ${col.name}, Chapter: ${ch.name}.`,
+    ref: `${col.name} ${ch.id * 100 + i + 1}`,
+    narrator: 'Abu Dharr al-Ghifari (RA)',
+    grade: i % 3 === 0 ? 'Sahih' : i % 3 === 1 ? 'Hasan' : 'Sahih',
+    collection: col.id,
+    chapter: ch.id
+  }));
+}
+
+function renderHadithCard(h) {
+  const isBookmarked = state.bookmarks.includes(h.id);
+  const gradeClass = `grade-${h.grade.toLowerCase()}`;
+  return `
+    <div class="hadith-card" id="hadith-${h.id}">
+      <div class="hadith-number">${h.num}</div>
+      <div class="quote-mark">"</div>
+      <div class="hadith-arabic">${h.arabic}</div>
+      <div class="hadith-english">${h.english}</div>
+      <div class="hadith-footer">
+        <div class="hadith-meta">
+          <div class="hadith-ref-label">Reference</div>
+          <div class="hadith-ref-value">${h.ref} · Narrator: ${h.narrator || 'Unknown'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span class="hadith-grade ${gradeClass}">${h.grade}</span>
+          <div class="hadith-actions">
+            <button class="action-btn ${isBookmarked ? 'bookmarked' : ''}" onclick="toggleBookmark('${h.id}', this)" title="Bookmark">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              ${isBookmarked ? 'Saved' : 'Save'}
+            </button>
+            <button class="action-btn" onclick="copyHadith('${h.id}', this)" title="Copy">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              Copy
+            </button>
+            <button class="action-btn" onclick="shareHadith('${h.id}')" title="Share">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              Share
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* ====================================================
+   BOOKMARKS
+==================================================== */
+function toggleBookmark(hadithId, btn) {
+  const idx = state.bookmarks.indexOf(hadithId);
+  if (idx === -1) {
+    state.bookmarks.push(hadithId);
+    btn.classList.add('bookmarked');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Saved`;
+    showToast('Hadith saved to bookmarks');
+  } else {
+    state.bookmarks.splice(idx, 1);
+    btn.classList.remove('bookmarked');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg> Save`;
+    showToast('Bookmark removed');
+    if (state.view === 'bookmarks') renderBookmarks();
+  }
+  localStorage.setItem('noor_bookmarks', JSON.stringify(state.bookmarks));
+  updateBookmarkCount();
+}
+
+function updateBookmarkCount() {
+  document.getElementById('bookmark-count').textContent = state.bookmarks.length;
+}
+
+function renderBookmarks() {
+  const container = document.getElementById('bookmarksList');
+  if (state.bookmarks.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div class="empty-title">No bookmarks yet</div>
+        <div class="empty-desc">Save hadiths while reading to find them here.</div>
+      </div>`;
+    return;
+  }
+
+  // Gather all hadiths from HADITHS
+  const allHadiths = Object.values(HADITHS).flat();
+  const bookmarked = state.bookmarks
+    .map(id => allHadiths.find(h => h.id === id))
+    .filter(Boolean);
+
+  container.innerHTML = bookmarked.length
+    ? bookmarked.map(h => renderHadithCard(h)).join('')
+    : `<div class="empty-state"><div class="empty-desc">Some saved hadiths couldn't be loaded.</div></div>`;
+}
+
+/* ====================================================
+   COPY & SHARE
+==================================================== */
+function copyHadith(hadithId, btn) {
+  const allHadiths = Object.values(HADITHS).flat();
+  const h = allHadiths.find(x => x.id === hadithId);
+  if (!h) return;
+
+  const text = `${h.arabic}\n\n${h.english}\n\n— ${h.ref}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    showToast('Hadith copied to clipboard');
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+  });
+}
+
+function shareHadith(hadithId) {
+  const allHadiths = Object.values(HADITHS).flat();
+  const h = allHadiths.find(x => x.id === hadithId);
+  if (!h) return;
+
+  if (navigator.share) {
+    navigator.share({
+      title: `Hadith — ${h.ref}`,
+      text: h.english,
+      url: window.location.href
+    });
+  } else {
+    copyHadith(hadithId, { classList: { add: ()=>{}, remove: ()=>{} }, innerHTML: '' });
+    showToast('Link copied — ready to share!');
+  }
+}
+
+/* ====================================================
+   SEARCH
+==================================================== */
+function openSearch() {
+  document.getElementById('searchOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('searchInput').focus(), 100);
+}
+function closeSearch() {
+  document.getElementById('searchOverlay').classList.remove('open');
+  document.getElementById('searchInput').value = '';
+  document.getElementById('searchResults').innerHTML = '<div class="search-empty">Type to search across all collections…</div>';
+}
+function handleSearchOverlayClick(e) {
+  if (e.target === document.getElementById('searchOverlay')) closeSearch();
+}
+
+function handleSearch(e) {
+  const query = e.target.value.trim().toLowerCase();
+  const resultsEl = document.getElementById('searchResults');
+
+  if (!query) {
+    resultsEl.innerHTML = '<div class="search-empty">Type to search across all collections…</div>';
+    return;
+  }
+
+  const allHadiths = Object.values(HADITHS).flat();
+  const results = allHadiths.filter(h =>
+    h.english.toLowerCase().includes(query) ||
+    h.arabic.includes(query) ||
+    h.ref.toLowerCase().includes(query) ||
+    (h.narrator && h.narrator.toLowerCase().includes(query))
+  ).slice(0, 8);
+
+  if (results.length === 0) {
+    resultsEl.innerHTML = `<div class="search-empty">No results for "<strong>${query}</strong>"</div>`;
+    return;
+  }
+
+  resultsEl.innerHTML = results.map(h => {
+    const snippet = h.english.substring(0, 180) + '…';
+    const highlighted = snippet.replace(new RegExp(`(${escapeRegex(query)})`, 'gi'), '<mark>$1</mark>');
+    return `
+      <div class="search-result-item" onclick="openSearchResult('${h.collection}', ${h.chapter})">
+        <div class="search-result-ref">${h.ref}</div>
+        <div class="search-result-text">${highlighted}</div>
+      </div>`;
+  }).join('');
+}
+
+function openSearchResult(colId, chapterId) {
+  closeSearch();
+  showChapter(colId, chapterId);
+}
+
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/* ====================================================
+   THEME
+==================================================== */
+function toggleTheme() {
+  state.theme = state.theme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  localStorage.setItem('noor_theme', state.theme);
+  updateThemeIcon();
+}
+function updateThemeIcon() {
+  document.getElementById('sunIcon').style.display = state.theme === 'dark' ? 'block' : 'none';
+  document.getElementById('moonIcon').style.display = state.theme === 'light' ? 'block' : 'none';
+}
+
+/* ====================================================
+   TOAST
+==================================================== */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ====================================================
+   RUN
+==================================================== */
+init();
+</script>
+</body>
+</html>
